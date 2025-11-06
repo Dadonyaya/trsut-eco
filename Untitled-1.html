@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Trust Eco - Backoffice Énergétique</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    :root {
+      --primary: #2d5016;
+      --secondary: #ff6b35;
+      --bg: #f8f9fa;
+      --white: #ffffff;
+      --sidebar-bg: #1a1d1f;
+      --sidebar-hover: #2a2d2f;
+      --sidebar-active: #2d5016;
+      --border: #dee2e6;
+      --text-primary: #212529;
+      --text-secondary: #6c757d;
+      --success: #34c759;
+      --warning: #ff9500;
+      --danger: #dc3545;
+      --info: #0dcaf0;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .dashboard {
+      display: flex;
+      min-height: 100vh;
+    }
+    
+    /* SIDEBAR */
+    .sidebar {
+      width: 280px;
+      background: var(--sidebar-bg);
+      color: #f8f9fa;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+      position: fixed;
+      height: 100vh;
+      z-index: 1000;
+    }
+    .sidebar .brand {
+      padding: 32px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(135deg, #1a1d1f 0%, #2a2d2f 100%);
+    }
+    .sidebar .logo-container {
+      width: 56px;
+      height: 56px;
+      background: #f5e6d3;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(255,107,53,0.2);
+    }
+    .sidebar .logo-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .sidebar .brand-text h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--white);
+      letter-spacing: -0.3px;
+    }
+    .sidebar .brand-text p {
+      font-size: 11px;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+    }
+    .sidebar nav {
+      flex: 1;
+      padding: 24px 16px;
+    }
+    .sidebar nav button {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #adb5bd;
+      padding: 14px 16px;
+      margin-bottom: 6px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      letter-spacing: 0.2px;
+    }
+    .sidebar nav button:hover {
+      background: var(--sidebar-hover);
+      color: #f8f9fa;
+      transform: translateX(4px);
+    }
+    .sidebar nav button.active {
+      background: var(--sidebar-active);
+      color: var(--white);
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(45, 80, 22, 0.3);
+    }
+    .sidebar nav button span {
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+    }
+    .sidebar .user-info {
+      padding: 24px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255,255,255,0.02);
+    }
+    .sidebar .user-avatar {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #34c759, #30d158);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(52, 199, 89, 0.3);
+    }
+    .sidebar .user-details h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 2px;
+    }
+    .sidebar .user-details p {
+      font-size: 12px;
+      color: #6c757d;
+      font-weight: 500;
+    }
+    
+    /* MAIN CONTENT */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      padding: 40px 56px;
+      animation: fadeIn 0.4s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* HEADER */
+    .header {
+      margin-bottom: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 24px;
+      border-bottom: 2px solid var(--border);
+    }
+    .header-left h1 {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+    .header-left p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .header-right {
+      text-align: right;
+    }
+    .header-right .date {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .header-right .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #d1f4dd;
+      color: #0a7129;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #34c759;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    
+    /* STATS GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      animation: slideUp 0.5s ease-out backwards;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+    .stat-card:hover::before {
+      transform: scaleX(1);
+    }
+    .stat-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+      border-color: var(--primary);
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.15s; }
+    .stat-card:nth-child(3) { animation-delay: 0.2s; }
+    .stat-card:nth-child(4) { animation-delay: 0.25s; }
+    .stat-card .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+    .stat-card .stat-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .stat-card.primary .stat-icon { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); }
+    .stat-card.warning .stat-icon { background: linear-gradient(135deg, #fff3e0, #ffe0b2); }
+    .stat-card.danger .stat-icon { background: linear-gradient(135deg, #fce4ec, #f8bbd0); }
+    .stat-card.info .stat-icon { background: linear-gradient(135deg, #e1f5fe, #b3e5fc); }
+    .stat-card h3 {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    .stat-card .value {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+    }
+    .stat-card .trend {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-card .trend.up { color: var(--success); }
+    .stat-card .trend.down { color: var(--danger); }
+    .stat-card .trend.neutral { color: var(--text-secondary); }
+    
+    /* SECTION */
+    .section {
+      display: none;
+      animation: fadeIn 0.3s ease-out;
+    }
+    .section.active {
+      display: block;
+    }
+    
+    /* CARD */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0;
+      margin-bottom: 32px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 32px;
+      background: #fafbfc;
+      border-bottom: 2px solid var(--border);
+    }
+    .card-header h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.3px;
+    }
+    .card-header .badge {
+      background: var(--primary);
+      color: white;
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 8px rgba(45, 80, 22, 0.2);
+    }
+    
+    /* TABLE */
+    .table-container {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    thead th {
+      background: #f8f9fa;
+      padding: 16px 24px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody tr {
+      transition: background 0.2s;
+      border-bottom: 1px solid #f1f3f5;
+    }
+    tbody tr:hover {
+      background: #f8f9fa;
+    }
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+    tbody td {
+      padding: 20px 24px;
+      font-size: 14px;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    tbody td:first-child {
+      font-weight: 700;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-badge.pending {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffc107;
+    }
+    .status-badge.accepted {
+      background: #d1f4dd;
+      color: #0a7129;
+      border: 1px solid #34c759;
+    }
+    .status-badge.refused {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #dc3545;
+    }
+    
+    /* BUTTONS */
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-right: 8px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    .btn-success:hover {
+      background: #28a745;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(52, 199, 89, 0.35);
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    .btn-danger:hover {
+      background: #c82333;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(220, 53, 69, 0.35);
+    }
+    .btn:active {
+      transform: translateY(0);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+    
+    /* PREDICTIONS */
+    .predictions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+      padding: 32px;
+    }
+    .prediction-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 16px;
+      padding: 28px;
+      color: white;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.25);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: slideUp 0.5s ease-out backwards;
+      position: relative;
+      overflow: hidden;
+    }
+    .prediction-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: rotate 20s linear infinite;
+    }
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .prediction-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 16px 40px rgba(102, 126, 234, 0.4);
+    }
+    .prediction-card:nth-child(1) { animation-delay: 0.1s; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .prediction-card:nth-child(2) { animation-delay: 0.2s; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    .prediction-card:nth-child(3) { animation-delay: 0.3s; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+    .prediction-card:nth-child(4) { animation-delay: 0.4s; background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+    .prediction-card .pred-date {
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.9;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .prediction-card .pred-location {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      line-height: 1.3;
+    }
+    .prediction-card .pred-value {
+      font-size: 38px;
+      font-weight: 900;
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+    }
+    .prediction-card .pred-reason {
+      font-size: 13px;
+      opacity: 0.9;
+      line-height: 1.7;
+      font-weight: 500;
+    }
+    .prediction-card .confidence {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.25);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-container">
+<img src="testii.jfif" alt="Trust Eco Logo">
+        </div>
+        <div class="brand-text">
+          <h2>Trust Eco</h2>
+          <p>By EHESP</p>
+        </div>
+      </div>
+      <nav>
+        <button class="active" onclick="showSection('dashboard')">
+          <span>📊</span> Vue d'ensemble
+        </button>
+        <button onclick="showSection('validation')">
+          <span>✅</span> Validations
+        </button>
+        <button onclick="showSection('predictions')">
+          <span>🔮</span> Prédictions IA
+        </button>
+        <button onclick="showSection('history')">
+          <span>📋</span> Historique complet
+        </button>
+      </nav>
+      <div class="user-info">
+        <div class="user-avatar">AE</div>
+        <div class="user-details">
+          <h4>Admin EHESP</h4>
+          <p>Gestionnaire énergie</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- DASHBOARD SECTION -->
+      <section class="section active" id="dashboard">
+        <div class="header">
+          <div class="header-left">
+            <h1>Dashboard Énergétique</h1>
+            <p>Système de gestion intelligent de distribution thermique</p>
+          </div>
+          <div class="header-right">
+            <div class="date">Jeudi 06 Novembre 2025</div>
+            <div class="status">
+              <span class="status-dot"></span>
+              Système opérationnel
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card primary">
+            <div class="stat-header">
+              <div>
+                <h3>Chaleur distribuée</h3>
+                <div class="value">3,150 kW</div>
+                <div class="trend up">↑ 12% vs semaine passée</div>
+              </div>
+              <div class="stat-icon">🔥</div>
+            </div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-header">
+              <div>
+                <h3>Validations requises</h3>
+                <div class="value">5</div>
+                <div class="trend neutral">Décisions en attente</div>
+              </div>
+              <div class="stat-icon">⏳</div>
+            </div>
+          </div>
+          <div class="stat-card info">
+            <div class="stat-header">
+              <div>
+                <h3>Précision IA</h3>
+                <div class="value">94.3%</div>
+                <div class="trend up">↑ 2.1% ce mois</div>
+              </div>
+              <div class="stat-icon">🎯</div>
+            </div>
+          </div>
+          <div class="stat-card danger">
+            <div class="stat-header">
+              <div>
+                <h3>Température datacenter</h3>
+                <div class="value">38°C</div>
+                <div class="trend neutral">Optimal</div>
+              </div>
+              <div class="stat-icon">🌡️</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Envois récents de chaleur</h2>
+            <span class="badge">Dernières 48h</span>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date & Heure</th>
+                  <th>Destination</th>
+                  <th>Chaleur (kW)</th>
+                  <th>Statut</th>
+                  <th>Température ext.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>21/10 - 08:30</td>
+                  <td>École Henri Matisse</td>
+                  <td>600 kW</td>
+                  <td><span class="status-badge accepted">✓ Accepté</span></td>
+                  <td>3°C</td>
+                </tr>
+                <tr>
+                  <td>23/10 - 17:00</td>
+                  <td>Gymnase Durand</td>
+                  <td>350 kW</td>
+                  <td><span class="status-badge accepted">✓ Accepté</span></td>
+                  <td>5°C</td>
+                </tr>
+                <tr>
+                  <td>25/10 - 19:05</td>
+                  <td>Hôpital Louis Pasteur</td>
+                  <td>850 kW</td>
+                  <td><span class="status-badge accepted">✓ Accepté</span></td>
+                  <td>7°C</td>
+                </tr>
+                <tr>
+                  <td>24/10 - 11:25</td>
+                  <td>Université Gauguin</td>
+                  <td>900 kW</td>
+                  <td><span class="status-badge pending">⏳ En attente</span></td>
+                  <td>1°C</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VALIDATION SECTION -->
+      <section class="section" id="validation">
+        <div class="header">
+          <div class="header-left">
+            <h1>Validations en attente</h1>
+            <p>Propositions d'envoi de chaleur analysées par l'IA</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Propositions IA à valider</h2>
+            <span class="badge">5 décisions requises</span>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date prévue</th>
+                  <th>Heure</th>
+                  <th>Destination</th>
+                  <th>Chaleur (kW)</th>
+                  <th>Analyse IA</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="validationTable">
+                <tr data-id="1">
+                  <td>Lundi 28/10</td>
+                  <td>07:30</td>
+                  <td>École Henri Matisse</td>
+                  <td>720 kW</td>
+                  <td>Temp. ext: 4°C • Haute demande chauffage • 850 élèves</td>
+                  <td>
+                    <button class="btn btn-success" onclick="acceptDecision(1)">✓ Accepter</button>
+                    <button class="btn btn-danger" onclick="refuseDecision(1)">✗ Refuser</button>
+                  </td>
+                </tr>
+                <tr data-id="2">
+                  <td>Mardi 29/10</td>
+                  <td>06:45</td>
+                  <td>Mairie Bellevue</td>
+                  <td>480 kW</td>
+                  <td>Réunion publique • Usage élevé détecté • Temp: 6°C</td>
+                  <td>
+                    <button class="btn btn-success" onclick="acceptDecision(2)">✓ Accepter</button>
+                    <button class="btn btn-danger" onclick="refuseDecision(2)">✗ Refuser</button>
+                  </td>
+                </tr>
+                <tr data-id="3">
+                  <td>Mercredi 30/10</td>
+                  <td>18:00</td>
+                  <td>Gymnase Durand</td>
+                  <td>410 kW</td>
+                  <td>Match sportif planifié • 300 spectateurs • Temp: 2°C</td>
+                  <td>
+                    <button class="btn btn-success" onclick="acceptDecision(3)">✓ Accepter</button>
+                    <button class="btn btn-danger" onclick="refuseDecision(3)">✗ Refuser</button>
+                  </td>
+                </tr>
+                <tr data-id="4">
+                  <td>Jeudi 31/10</td>
+                  <td>09:15</td>
+                  <td>Université Gauguin</td>
+                  <td>950 kW</td>
+                  <td>Examens • Occupation 95% (850 pers.) • Maintien 20°C</td>
+                  <td>
+                    <button class="btn btn-success" onclick="acceptDecision(4)">✓ Accepter</button>
+                    <button class="btn btn-danger" onclick="refuseDecision(4)">✗ Refuser</button>
+                  </td>
+                </tr>
+                <tr data-id="5">
+                  <td>Vendredi 01/11</td>
+                  <td>20:30</td>
+                  <td>Hôpital Louis Pasteur</td>
+                  <td>820 kW</td>
+                  <td>Bloc opératoire • Température critique 22°C requise</td>
+                  <td>
+                    <button class="btn btn-success" onclick="acceptDecision(5)">✓ Accepter</button>
+                    <button class="btn btn-danger" onclick="refuseDecision(5)">✗ Refuser</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREDICTIONS SECTION -->
+      <section class="section" id="predictions">
+        <div class="header">
+          <div class="header-left">
+            <h1>Prédictions IA - Semaine à venir</h1>
+            <p>Analyse prédictive multi-sources : température, usage historique, planning</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="predictions-grid">
+            <div class="prediction-card">
+              <div class="pred-date">Lundi 28 Octobre</div>
+              <div class="pred-location">École Henri Matisse</div>
+              <div class="pred-value">720 kW</div>
+              <div class="pred-reason">
+                ❄️ Température extérieure: 4°C<br>
+                📊 Historique: consommation +18% le lundi<br>
+                👥 Occupation prévue: 850 élèves
+              </div>
+              <div class="confidence">🎯 Confiance: 96%</div>
+            </div>
+
+            <div class="prediction-card">
+              <div class="pred-date">Mardi 29 Octobre</div>
+              <div class="pred-location">Mairie Bellevue</div>
+              <div class="pred-value">480 kW</div>
+              <div class="pred-reason">
+                📅 Planning: réunion conseil municipal<br>
+                🌡️ Température: 6°C<br>
+                📈 Pic d'usage prévu: 6h-10h
+              </div>
+              <div class="confidence">🎯 Confiance: 89%</div>
+            </div>
+
+            <div class="prediction-card">
+              <div class="pred-date">Mercredi 30 Octobre</div>
+              <div class="pred-location">Gymnase Durand</div>
+              <div class="pred-value">410 kW</div>
+              <div class="pred-reason">
+                🏀 Événement: match championnat régional<br>
+                ❄️ Température: 2°C<br>
+                👥 Capteurs: 300 personnes attendues
+              </div>
+              <div class="confidence">🎯 Confiance: 92%</div>
+            </div>
+
+            <div class="prediction-card">
+              <div class="pred-date">Jeudi 31 Octobre</div>
+              <div class="pred-location">Université Gauguin</div>
+              <div class="pred-value">950 kW</div>
+              <div class="pred-reason">
+                📝 Planning: semaine d'examens finaux<br>
+                📊 Capteurs occupation: 95% (850 pers.)<br>
+                🌡️ Maintien température: 20°C requis
+              </div>
+              <div class="confidence">🎯 Confiance: 97%</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY SECTION -->
+      <section class="section" id="history">
+        <div class="header">
+          <div class="header-left">
+            <h1>Historique complet</h1>
+            <p>Traçabilité totale des envois de chaleur validés et refusés</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Historique des 30 derniers jours</h2>
+            <span class="badge">Archives complètes</span>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Heure</th>
+                  <th>Destination</th>
+                  <th>Chaleur (kW)</th>
+                  <th>Statut</th>
+                  <th>Analyse IA</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>21/10</td>
+                  <td>08:30</td>
+                  <td>École Henri Matisse</td>
+                  <td>600 kW</td>
+                  <td><span class="status-badge accepted">✓ Accepté</span></td>
+                  <td>Temp. ext: 3°C • Demande chauffage scolaire élevée</td>
+                </tr>
+                <tr>
+                  <td>22/10</td>
+                  <td>07:45</td>
+                  <td>Mairie Bellevue</td>
+                  <td>450 kW</td>
+                  <td><span class="status-badge refused">✗ Refusé</span></td>
+                  <td>Maintenance chaudière locale en cours</td>
+                </tr>
+                <tr>
+                  <td>23/10</td>
+                  <td>17:00</td>
+                  <td>Gymnase Durand</td>
+                  <td>350 kW</td>
+                  <td><span class="status-badge accepted">✓ Accepté</span></td>
+                  <td>Événement sportif • Capteurs: usage élevé détecté</td>
+                </tr>
+                <tr>
+                  <td>24/10</td>
+                  <td>11:25</td>
+                  <td>Université Gauguin</td>
+                  <td>900 kW</td>
+                  <td><span class="status-badge accepted">✓ Accepté</span></td>
+                  <td>Occupation maximale • Temp. extérieure: 1°C</td>
+                </tr>
+                <tr>
+                  <td>25/10</td>
+                  <td>19:05</td>
+                  <td>Hôpital Louis Pasteur</td>
+                  <td>850 kW</td>
+                  <td><span class="status-badge accepted">✓ Accepté</span></td>
+                  <td>Bloc opératoire • Maintien température critique 22°C</td>
+                </tr>
+                <tr>
+                  <td>26/10</td>
+                  <td>09:15</td>
+                  <td>École Henri Matisse</td>
+                  <td>580 kW</td>
+                  <td><span class="status-badge accepted">✓ Accepté</span></td>
+                  <td>Weekend formation enseignants • Temp: 5°C</td>
+                </tr>
+                <tr>
+                  <td>27/10</td>
+                  <td>14:30</td>
+                  <td>Médiathèque Centrale</td>
+                  <td>280 kW</td>
+                  <td><span class="status-badge accepted">✓ Accepté</span></td>
+                  <td>Événement culturel • 150 participants prévus</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Navigation entre sections
+    function showSection(sectionName) {
+      // Mettre à jour les boutons de navigation
+      document.querySelectorAll('.sidebar nav button').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      event.target.classList.add('active');
+      
+      // Afficher la section correspondante
+      document.querySelectorAll('.section').forEach(sec => {
+        sec.classList.remove('active');
+      });
+      document.getElementById(sectionName).classList.add('active');
+    }
+
+    // Accepter une décision
+    function acceptDecision(id) {
+      const row = document.querySelector(`tr[data-id="${id}"]`);
+      const actionsCell = row.querySelector('td:last-child');
+      actionsCell.innerHTML = '<span class="status-badge accepted">✓ Décision acceptée</span>';
+      
+      // Animation de confirmation
+      row.style.background = 'linear-gradient(90deg, #d1f4dd 0%, transparent 100%)';
+      setTimeout(() => {
+        row.style.background = '';
+      }, 2500);
+    }
+
+    // Refuser une décision
+    function refuseDecision(id) {
+      const row = document.querySelector(`tr[data-id="${id}"]`);
+      const actionsCell = row.querySelector('td:last-child');
+      actionsCell.innerHTML = '<span class="status-badge refused">✗ Décision refusée</span>';
+      
+      // Animation de refus
+      row.style.background = 'linear-gradient(90deg, #f8d7da 0%, transparent 100%)';
+      setTimeout(() => {
+        row.style.background = '';
+      }, 2500);
+    }
+
+    // Mise à jour dynamique de la température (simulation)
+    setInterval(() => {
+      const tempElement = document.querySelector('.stat-card.danger .value');
+      if(tempElement) {
+        const currentTemp = parseInt(tempElement.textContent);
+        const variation = Math.random() > 0.5 ? 1 : -1;
+        const newTemp = Math.max(36, Math.min(40, currentTemp + variation));
+        tempElement.textContent = newTemp + '°C';
+      }
+    }, 8000);
+  </script>
+</body>
+</html>
